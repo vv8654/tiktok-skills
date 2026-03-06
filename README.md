@@ -1,68 +1,124 @@
 # TikTok Skills
 
-## Overview
-A skill-based proof-of-work feed where students post short "skill videos" to showcase their abilities for internship recruitment. Two roles: Students and Recruiters.
+  A skill-based proof-of-work feed where students post short skill demonstration videos to showcase their abilities for internship recruitment.
 
-## Tech Stack
-- Express.js + TypeScript backend
-- React + Vite frontend with wouter routing
-- PostgreSQL with Drizzle ORM
-- TailwindCSS + shadcn/ui components
-- Session-based authentication (email/password)
+  ## The Problem
 
-## Project Structure
-- `client/src/pages/` - All page components (landing, login, register, student-dashboard, create-post, student-profile, post-detail, recruiter-feed, recruiter-saved, recruiter-analytics)
-- `client/src/components/` - Reusable components (nav-header, post-card)
-- `client/src/lib/auth.tsx` - Auth context provider
-- `server/routes.ts` - All API endpoints
-- `server/storage.ts` - Database storage interface
-- `server/db.ts` - Database connection
-- `server/seed.ts` - Seed data
-- `shared/schema.ts` - Data models and validation schemas
+  Resumes don't show what students can actually do. Recruiters reviewing hundreds of applications have no way to see real skills in action, and students have no dedicated channel to prove their abilities beyond bullet points.
 
-## Key Routes
-- `/` - Landing page
-- `/login` - Login
-- `/register` - Registration (with ?role=student or ?role=recruiter)
-- `/student/dashboard` - Student dashboard
-- `/student/create` - Create skill video form
-- `/u/:username` - Public student profile
-- `/post/:id` - Post detail page
-- `/recruiter/feed` - Recruiter browse feed
-- `/recruiter/saved` - Saved posts
-- `/recruiter/analytics` - Analytics dashboard
+  ## How It Works
 
-## API Endpoints
-- `POST /api/auth/register` - Register
-- `POST /api/auth/login` - Login
-- `POST /api/auth/logout` - Logout
-- `GET /api/auth/me` - Current user
-- `GET /api/users/:username` - Get user by username
-- `GET /api/users/:username/posts` - Get posts by username
-- `GET /api/posts/mine` - Current user's posts
-- `GET /api/posts` - All posts (hides reported)
-- `GET /api/posts/:id` - Single post
-- `POST /api/posts` - Create post
-- `POST /api/posts/:id/report` - Report post
-- `GET /api/saved-posts` - Saved posts
-- `GET /api/saved-posts/ids` - Saved post IDs
-- `POST /api/saved-posts` - Save post
-- `DELETE /api/saved-posts/:postId` - Unsave post
-- `POST /api/events` - Track event
-- `GET /api/analytics` - Analytics data
+  **For Students:**
+  - Create a profile with your school, graduation year, and top skills
+  - Post short skill demonstration videos (YouTube links) with categories, tags, and optional proof-of-work badges
+  - Link evidence (GitHub repos, Figma files, live demos) to verify your work
+  - Share your public profile URL on LinkedIn or your resume
 
-## Test Accounts (from seed)
-- Student: sarah@mit.edu / password123
-- Student: marcus@stanford.edu / password123
-- Recruiter: jamie@techcorp.com / password123
+  **For Recruiters:**
+  - Browse a feed of student skill videos
+  - Filter by category (Coding, Design, Data, Product) and search by tags
+  - Save top candidates and organize them by student
+  - View analytics on engagement: save rates, profile click-through rates, and more
 
-## Security
-- Passwords hashed with bcryptjs (salt rounds: 10)
-- Session-based auth with httpOnly, sameSite cookies
-- SESSION_SECRET env var required (no fallback)
-- Role-based authorization middleware (requireRole) on student-only and recruiter-only endpoints
-- Event payloads validated with Zod schemas
+  ## Tech Stack
 
-## Recent Changes
-- Initial build: Feb 20, 2026
-- Security hardening: bcrypt passwords, role guards, Zod validation, secure cookies
+  - **Frontend:** React + Vite, TailwindCSS, shadcn/ui, wouter routing
+  - **Backend:** Express.js + TypeScript
+  - **Database:** PostgreSQL with Drizzle ORM
+  - **Auth:** Session-based authentication with bcrypt password hashing
+  - **Security:** Role-based API authorization, Zod request validation, secure httpOnly cookies
+
+  ## Project Structure
+
+  ```
+  client/
+    src/
+      pages/          # Landing, Login, Register, Dashboard, Feed, Analytics, etc.
+      components/     # NavHeader, PostCard, shadcn/ui components
+      lib/            # Auth context, query client, utilities
+  server/
+    routes.ts         # All API endpoints
+    storage.ts        # Database storage interface
+    db.ts             # Database connection
+    seed.ts           # Seed data with test accounts
+  shared/
+    schema.ts         # Drizzle data models + Zod validation schemas
+  ```
+
+  ## Features
+
+  - **Two-sided platform** — Students and recruiters have separate dashboards and permissions
+  - **Proof badges** — Students can link evidence (GitHub, Figma, live demos) to earn a verified badge on their posts
+  - **Category filtering** — Recruiters can filter posts by Coding, Design, Data, Product, or Other
+  - **Tag search** — Search posts by skill tags
+  - **Save & organize** — Recruiters save posts and view them grouped by student
+  - **Analytics dashboard** — Platform-wide engagement metrics including save rate and profile CTR
+  - **Role-based access control** — API endpoints are locked by user role (student vs. recruiter)
+  - **Reporting** — Flag inappropriate content
+
+  ## Getting Started
+
+  ### Prerequisites
+
+  - Node.js 20+
+  - PostgreSQL database
+
+  ### Installation
+
+  ```bash
+  npm install
+  ```
+
+  ### Environment Variables
+
+  | Variable | Description |
+  |----------|-------------|
+  | `DATABASE_URL` | PostgreSQL connection string |
+  | `SESSION_SECRET` | Secret key for session encryption |
+
+  ### Run Development Server
+
+  ```bash
+  npm run dev
+  ```
+
+  This starts both the Express backend and Vite frontend on the same port.
+
+  ### Seed the Database
+
+  The app automatically seeds test data on first run:
+
+  | Role | Email | Password |
+  |------|-------|----------|
+  | Student | sarah@mit.edu | password123 |
+  | Student | marcus@stanford.edu | password123 |
+  | Recruiter | jamie@techcorp.com | password123 |
+
+  ## API Endpoints
+
+  ### Auth
+  - `POST /api/auth/register` — Register a new user
+  - `POST /api/auth/login` — Log in
+  - `POST /api/auth/logout` — Log out
+  - `GET /api/auth/me` — Get current user
+
+  ### Posts
+  - `GET /api/posts` — List all posts
+  - `GET /api/posts/:id` — Get a single post
+  - `POST /api/posts` — Create a post (students only)
+  - `POST /api/posts/:id/report` — Report a post
+
+  ### Users
+  - `GET /api/users/:username` — Get public profile
+  - `GET /api/users/:username/posts` — Get posts by user
+
+  ### Recruiter
+  - `GET /api/saved-posts` — Get saved posts (recruiters only)
+  - `POST /api/saved-posts` — Save a post
+  - `DELETE /api/saved-posts/:postId` — Unsave a post
+  - `GET /api/analytics` — Engagement analytics
+
+  ## License
+
+  MIT
+  
